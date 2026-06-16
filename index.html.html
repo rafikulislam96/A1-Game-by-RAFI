@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>German A1 Articles Game - 50 Words</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--dark-color);
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        .progress-bar {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .word-box {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 25px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 15px 10px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn:disabled {
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn.correct {
+            background-color: var(--success-color) !important;
+            color: white;
+        }
+
+        .btn.wrong {
+            background-color: var(--error-color) !important;
+            color: white;
+        }
+
+        .explanation-box {
+            background-color: #f0f7ff;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            text-align: left;
+            display: none;
+        }
+
+        .explanation-box h4 {
+            margin: 0 0 5px 0;
+            color: var(--dark-color);
+        }
+
+        .explanation-box p {
+            margin: 5px 0;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .example-sentence {
+            font-style: italic;
+            color: #555;
+        }
+
+        .next-btn {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+        }
+
+        .next-btn:hover {
+            background-color: #1a252f;
+        }
+
+        .results-screen {
+            display: none;
+        }
+
+        .restart-btn {
+            background-color: var(--success-color);
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .credits {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #7f8c8d;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="game-screen">
+            <h1>Guess the Article! 🇩🇪</h1>
+            <div class="progress-bar" id="progress">Question 1 of 50</div>
+            
+            <div class="word-box" id="word-to-guess">Apfel</div>
+
+            <div class="options-container">
+                <button class="btn" onclick="checkAnswer('der')">der</button>
+                <button class="btn" onclick="checkAnswer('die')">die</button>
+                <button class="btn" onclick="checkAnswer('das')">das</button>
+            </div>
+
+            <div class="explanation-box" id="explanation-container">
+                <h4 id="feedback-title">Result</h4>
+                <p id="explanation-text">Explanation goes here.</p>
+                <p class="example-sentence" id="example-text">Example sentence.</p>
+            </div>
+
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <div id="results-screen" class="results-screen">
+            <h1>🎉 Game Over! 🎉</h1>
+            <p style="font-size: 20px;">You scored <strong id="final-score">0</strong> out of <strong id="total-questions">0</strong>!</p>
+            <p id="feedback-message">Great effort!</p>
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+
+        <div class="credits">
+            Created by <strong>Rafikul Islam</strong> <br>
+            For my awesome Instagram Fam! ✨
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                "word": "Apfel (Apple)",
+                "correct": "der",
+                "explanation": "Most male nouns, specifically many types of fruits ending without '-e', take 'der'.",
+                "example": "Beispiel: <strong>Der</strong> Apfel ist rot. (The apple is red.)"
+            },
+            {
+                "word": "Auto (Car)",
+                "correct": "das",
+                "explanation": "Most mechanical objects or loan words/generic nouns like 'Auto' take the neutral article 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Auto ist schnell. (The car is fast.)"
+            },
+            {
+                "word": "Frau (Woman)",
+                "correct": "die",
+                "explanation": "Nouns designating female persons naturally take the feminine article 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Frau trinkt Kaffee. (The woman is drinking coffee.)"
+            },
+            {
+                "word": "Buch (Book)",
+                "correct": "das",
+                "explanation": "Many standard everyday items and standard single-syllable nouns take the neutral 'das'.",
+                "example": "Beispiel: Ich lese <strong>das</strong> Buch. (I am reading the book.)"
+            },
+            {
+                "word": "Katze (Cat)",
+                "correct": "die",
+                "explanation": "A whopping 90% of German nouns ending in '-e' are feminine and take 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Katze schläft. (The cat is sleeping.)"
+            },
+            {
+                "word": "Mann (Man)",
+                "correct": "der",
+                "explanation": "Nouns designating male persons naturally take the masculine article 'der'.",
+                "example": "Beispiel: <strong>Der</strong> Mann arbeitet hier. (The man works here.)"
+            },
+            {
+                "word": "Kind (Child)",
+                "correct": "das",
+                "explanation": "Young living beings (like children or baby animals) often take the neutral article 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Kind spielt im Garten. (The child plays in the garden.)"
+            },
+            {
+                "word": "Tisch (Table)",
+                "correct": "der",
+                "explanation": "Many everyday household furniture objects are masculine. No specific rule, it must be memorized!",
+                "example": "Beispiel: <strong>Der</strong> Tisch ist aus Holz. (The table is made of wood.)"
+            },
+            {
+                "word": "Stuhl (Chair)",
+                "correct": "der",
+                "explanation": "Like 'Tisch', this common piece of single-syllable furniture is masculine.",
+                "example": "Beispiel: <strong>Der</strong> Stuhl ist bequem. (The chair is comfortable.)"
+            },
+            {
+                "word": "Lampe (Lamp)",
+                "correct": "die",
+                "explanation": "Nouns ending in '-e' are overwhelmingly feminine in German.",
+                "example": "Beispiel: <strong>Die</strong> Lampe ist sehr hell. (The lamp is very bright.)"
+            },
+            {
+                "word": "Haus (House)",
+                "correct": "das",
+                "explanation": "Buildings and places of living like 'Haus' or 'Hotel' frequently take 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Haus ist alt. (The house is old.)"
+            },
+            {
+                "word": "Hund (Dog)",
+                "correct": "der",
+                "explanation": "Many domestic animals are masculine by default unless referring to a specific female.",
+                "example": "Beispiel: <strong>Der</strong> Hund bellt laut. (The dog barks loudly.)"
+            },
+            {
+                "word": "Schule (School)",
+                "correct": "die",
+                "explanation": "Ends in '-e', which makes it highly likely to be feminine ('die').",
+                "example": "Beispiel: <strong>Die</strong> Schule beginnt um 8 Uhr. (School starts at 8 o'clock.)"
+            },
+            {
+                "word": "Lehrer (Teacher - male)",
+                "correct": "der",
+                "explanation": "Nouns ending in '-er' that describe professions or male agents are masculine.",
+                "example": "Beispiel: <strong>Der</strong> Lehrer erklärt die Grammatik. (The teacher explains the grammar.)"
+            },
+            {
+                "word": "Lehrerin (Teacher - female)",
+                "correct": "die",
+                "explanation": "Feminine professions ending in '-in' strictly take the article 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Lehrerin ist nett. (The teacher is nice.)"
+            },
+            {
+                "word": "Wasser (Water)",
+                "correct": "das",
+                "explanation": "Most elements, liquids, and continuous materials (like water, beer, milk is an exception) take 'das'.",
+                "example": "Beispiel: Ich trinke <strong>das</strong> Wasser. (I drink the water.)"
+            },
+            {
+                "word": "Kaffee (Coffee)",
+                "correct": "der",
+                "explanation": "Most alcoholic and caffeinated drinks (Kaffee, Tee, Wein) are masculine.",
+                "example": "Beispiel: <strong>Der</strong> Kaffee ist heiß. (The coffee is hot.)"
+            },
+            {
+                "word": "Milch (Milk)",
+                "correct": "die",
+                "explanation": "While many liquids vary, 'Milch' is a notable feminine exception to memorize.",
+                "example": "Beispiel: <strong>Die</strong> Milch steht im Kühlschrank. (The milk is in the fridge.)"
+            },
+            {
+                "word": "Brot (Bread)",
+                "correct": "das",
+                "explanation": "Many basic foodstuffs that are collective or single-syllable items take 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Brot schmeckt lecker. (The bread tastes delicious.)"
+            },
+            {
+                "word": "Käse (Cheese)",
+                "correct": "der",
+                "explanation": "Even though it ends in '-e', 'Käse' is a masculine noun. Watch out for this exception!",
+                "example": "Beispiel: <strong>Der</strong> Käse riecht stark. (The cheese smells strong.)"
+            },
+            {
+                "word": "Zeitung (Newspaper)",
+                "correct": "die",
+                "explanation": "Nouns ending with the suffix '-ung' are 100% feminine and always use 'die'.",
+                "example": "Beispiel: Er liest <strong>Die</strong> Zeitung. (He reads the newspaper.)"
+            },
+            {
+                "word": "Mädchen (Girl)",
+                "correct": "das",
+                "explanation": "All nouns ending in the diminutive suffix '-chen' are strictly neuter, regardless of biological gender!",
+                "example": "Beispiel: <strong>Das</strong> Mädchen lernt Deutsch. (The girl is learning German.)"
+            },
+            {
+                "word": "Freund (Friend - male)",
+                "correct": "der",
+                "explanation": "Refers to a male person, so it naturally takes 'der'.",
+                "example": "Beispiel: Das ist <strong>der</strong> Freund von Lukas. (That is Lukas's friend.)"
+            },
+            {
+                "word": "Freundin (Friend - female)",
+                "correct": "die",
+                "explanation": "Refers to a female person and ends in '-in', so it takes 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Freundin kommt morgen. (The friend is coming tomorrow.)"
+            },
+            {
+                "word": "Stadt (City)",
+                "correct": "die",
+                "explanation": "A core A1 vocabulary word. Monosyllabic nouns ending in '-adt' like Stadt are feminine.",
+                "example": "Beispiel: <strong>Die</strong> Stadt ist sehr alt. (The city is very old.)"
+            },
+            {
+                "word": "Land (Country / Countryside)",
+                "correct": "das",
+                "explanation": "Geographical general entities like 'Land' or fields usually take the neutral article.",
+                "example": "Beispiel: <strong>Das</strong> Land ist groß. (The country is big.)"
+            },
+            {
+                "word": "Fluss (River)",
+                "correct": "der",
+                "explanation": "Most weather elements and natural water pathways like rivers are masculine.",
+                "example": "Beispiel: <strong>Der</strong> Fluss ist tief. (The river is deep.)"
+            },
+            {
+                "word": "Tasche (Bag)",
+                "correct": "die",
+                "explanation": "Another perfect example of a noun ending in '-e' being feminine.",
+                "example": "Beispiel: Wo ist <strong>die</strong> Tasche? (Where is the bag?)"
+            },
+            {
+                "word": "Geld (Money)",
+                "correct": "das",
+                "explanation": "Abstract collective concepts of value or objects of trade often use 'das'.",
+                "example": "Beispiel: Er hat <strong>das</strong> Geld vergessen. (He forgot the money.)"
+            },
+            {
+                "word": "Schlüssel (Key)",
+                "correct": "der",
+                "explanation": "Nouns ending in '-el' that denote tools or instruments are predominantly masculine.",
+                "example": "Beispiel: <strong>Der</strong> Schlüssel liegt hier. (The key is lying here.)"
+            },
+            {
+                "word": "Tür (Door)",
+                "correct": "die",
+                "explanation": "Structural parts of rooms vary, but 'Tür' is firmly feminine.",
+                "example": "Beispiel: Bitte schließ <strong>die</strong> Tür. (Please close the door.)"
+            },
+            {
+                "word": "Fenster (Window)",
+                "correct": "das",
+                "explanation": "Nouns ending in '-er' that are objects (not people/professions) frequently take 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Fenster ist offen. (The window is open.)"
+            },
+            {
+                "word": "Bett (Bed)",
+                "correct": "das",
+                "explanation": "Most furniture pieces vary, but the place you sleep ('Bett') is neutral.",
+                "example": "Beispiel: <strong>Das</strong> Bett ist weich. (The bed is soft.)"
+            },
+            {
+                "word": "Küche (Kitchen)",
+                "correct": "die",
+                "explanation": "Ends in '-e', which dictates its feminine classification.",
+                "example": "Beispiel: <strong>Die</strong> Küche ist sauber. (The kitchen is clean.)"
+            },
+            {
+                "word": "Zimmer (Room)",
+                "correct": "das",
+                "explanation": "General parts of an apartment like 'Zimmer' or 'Bad' are neuter.",
+                "example": "Beispiel: <strong>Das</strong> Zimmer ist groß. (The room is big.)"
+            },
+            {
+                "word": "Handy (Cell phone)",
+                "correct": "das",
+                "explanation": "Modern imported English loan words heavily lean towards 'das'.",
+                "example": "Beispiel: Wo ist <strong>das</strong> Handy? (Where is the cell phone?)"
+            },
+            {
+                "word": "Computer (Computer)",
+                "correct": "der",
+                "explanation": "Even though it's an imported word, it ends in '-er' denoting an active machine agent, making it masculine.",
+                "example": "Beispiel: <strong>Der</strong> Computer ist neu. (The computer is new.)"
+            },
+            {
+                "word": "Uhr (Clock / Watch)",
+                "correct": "die",
+                "explanation": "Time measurement expressions like 'Uhr' or 'Zeit' are feminine.",
+                "example": "Beispiel: <strong>Die</strong> Uhr ist elegant. (The clock/watch is elegant.)"
+            },
+            {
+                "word": "Tag (Day)",
+                "correct": "der",
+                "explanation": "Days of the week, months, and general daytime expressions take 'der'.",
+                "example": "Beispiel: <strong>Der</strong> Tag war schön. (The day was beautiful.)"
+            },
+            {
+                "word": "Nacht (Night)",
+                "correct": "die",
+                "explanation": "While daytime periods are masculine, 'Nacht' is a strict feminine exception to remember!",
+                "example": "Beispiel: <strong>Die</strong> Nacht ist kalt. (The night is cold.)"
+            },
+            {
+                "word": "Jahr (Year)",
+                "correct": "das",
+                "explanation": "Time units vary, but 'Jahr' is neuter.",
+                "example": "Beispiel: <strong>Das</strong> Jahr geht zu Ende. (The year is coming to an end.)"
+            },
+            {
+                "word": "Sonne (Sun)",
+                "correct": "die",
+                "explanation": "Celestial bodies ending in '-e' like Sonne or Erde are feminine.",
+                "example": "Beispiel: <strong>Die</strong> Sonne scheint. (The sun is shining.)"
+            },
+            {
+                "word": "Mond (Moon)",
+                "correct": "der",
+                "explanation": "Most standard masculine nature concepts and structural timeline elements like Mond use 'der'.",
+                "example": "Beispiel: <strong>Der</strong> Mond ist voll. (The moon is full.)"
+            },
+            {
+                "word": "Regen (Rain)",
+                "correct": "der",
+                "explanation": "Precipitation types and weather phenomena (Schnee, Wind, Regen) are masculine.",
+                "example": "Beispiel: <strong>Der</strong> Regen hört auf. (The rain is stopping.)"
+            },
+            {
+                "word": "Kleid (Dress)",
+                "correct": "das",
+                "explanation": "Many clothing base terms like 'Kleid' or 'Hemd' take the neuter form.",
+                "example": "Beispiel: <strong>Das</strong> Kleid steht dir gut. (The dress looks good on you.)"
+            },
+            {
+                "word": "Hose (Pants / Trousers)",
+                "correct": "die",
+                "explanation": "Ends in '-e', so it takes the feminine article 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Hose ist blau. (The pants are blue.)"
+            },
+            {
+                "word": "Schuh (Shoe)",
+                "correct": "der",
+                "explanation": "Single garments that are masculine unless a structural rule applies.",
+                "example": "Beispiel: Wo ist <strong>der</strong> Schuh? (Where is the shoe?)"
+            },
+            {
+                "word": "Reise (Journey / Trip)",
+                "correct": "die",
+                "explanation": "Abstract nouns or activities ending in '-e' take 'die'.",
+                "example": "Beispiel: <strong>Die</strong> Reise war wunderbar. (The trip was wonderful.)"
+            },
+            {
+                "word": "Spiel (Game)",
+                "correct": "das",
+                "explanation": "Nominalized words or short generic recreational nouns use 'das'.",
+                "example": "Beispiel: <strong>Das</strong> Spiel macht Spaß. (The game is fun.)"
+            },
+            {
+                "word": "Name (Name)",
+                "correct": "der",
+                "explanation": "A unique weak masculine noun ending in '-e'. It's an exception to the feminine rule, so memorize it early!",
+                "example": "Beispiel: Wie ist <strong>der</strong> Name? (What is the name?)"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const wordElement = document.getElementById("word-to-guess");
+        const progressElement = document.getElementById("progress");
+        const explanationContainer = document.getElementById("explanation-container");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const explanationText = document.getElementById("explanation-text");
+        const exampleText = document.getElementById("example-text");
+        const nextButton = document.getElementById("next-button");
+        const optionButtons = document.querySelectorAll(".options-container .btn");
+        const gameScreen = document.getElementById("game-screen");
+        const BlackScreen = document.getElementById("results-screen");
+
+        function loadQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            wordElement.innerText = currentQuestion.word;
+            progressElement.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function resetState() {
+            explanationContainer.style.display = "none";
+            nextButton.style.display = "none";
+            optionButtons.forEach(button => {
+                button.className = "btn";
+                button.disabled = false;
+            });
+        }
+
+        function checkAnswer(selectedArticle) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedArticle === currentQuestion.correct;
+
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                if (button.innerText === currentQuestion.correct) {
+                    button.classList.add("correct");
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackTitle.innerText = "✅ Correct!";
+                feedbackTitle.style.color = "#2ecc71";
+            } else {
+                optionButtons.forEach(button => {
+                    if (button.innerText === selectedArticle) {
+                        button.classList.add("wrong");
+                    }
+                });
+                feedbackTitle.innerText = "❌ Incorrect";
+                feedbackTitle.style.color = "#e74c3c";
+            }
+
+            explanationText.innerText = currentQuestion.explanation;
+            exampleText.innerHTML = currentQuestion.example;
+            explanationContainer.style.display = "block";
+            nextButton.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            gameScreen.style.display = "none";
+            document.getElementById("results-screen").style.display = "block";
+            document.getElementById("final-score").innerText = score;
+            document.getElementById("total-questions").innerText = quizData.length;
+
+            const msgElement = document.getElementById("feedback-message");
+            if (score === quizData.length) {
+                msgElement.innerText = "Excellent! You are a German A1 Master! 🌟";
+            } else if (score >= quizData.length / 2) {
+                msgElement.innerText = "Good job! Keep practicing your vocabulary! 👍";
+            } else {
+                msgElement.innerText = "Keep learning! Practice makes perfect. 📚";
+            }
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById("results-screen").style.display = "none";
+            gameScreen.style.display = "block";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
